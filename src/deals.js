@@ -444,7 +444,8 @@
       try { items = await fetchPage(job, page, ctl); } catch (e) { items = []; }
       const words = String(job.q || '').toLowerCase().split(/\s+/).filter(Boolean);
       const out = words.length ? items.filter(p => words.every(w => (p.title + ' ' + p.cat).toLowerCase().includes(w))) : items.slice();
-      out.more = !!items.more && !(job.kind === 'top' && page >= 2);
+      // Page on while the discount-sorted listing still reaches this scan's minimum discount.
+      out.more = page < (job.kind === 'top' ? 2 : store.depth) && items.totalFound >= 6 && items.tailDisc >= scanFilters(store).min;
       out.cards = items.map(p => p.id);
       if (!items.length && page === 1) {
         if (noLocation) out.error = NO_ADDRESS;
