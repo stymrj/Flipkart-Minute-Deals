@@ -75,6 +75,8 @@
   // session state first, then cookies, then storage. Never invent one: with no saved
   // pincode the scan stops and asks the user to set their address.
   function activePincode() {
+    // After an address change Flipkart updates "mypin" before the page state, so it wins.
+    try { const pin = localStorage.getItem('mypin'); if (/^[1-9][0-9]{5}$/.test(pin || '')) return pin; } catch (e) { /* storage unavailable */ }
     try {
       const st = W.__INITIAL_STATE__ || window.__INITIAL_STATE__;
       if (st) {
@@ -781,8 +783,7 @@ kbd{border:1px solid var(--bd);border-radius:5px;padding:0 5px;font-size:11px;fo
   let sideOpen = false, locationHint = false, locationRequested = false, lastPincode = '', locationWatch = 0;
   const locationKey = KEY + ':delivery-pincode';
   try { if (!OFFSITE) lastPincode = sessionStorage.getItem(locationKey) || ''; } catch (e) { /* storage unavailable */ }
-  // After an address change Flipkart updates "mypin" before the page state.
-  const livePincode = () => { try { const pin = localStorage.getItem('mypin'); if (/^[1-9][0-9]{5}$/.test(pin || '')) return pin; } catch (e) { /* storage unavailable */ } return activePincode(); };
+  const livePincode = activePincode;
   function syncDeliveryLocation() {
     const pincode = livePincode();
     if (pincode && pincode !== lastPincode) {
@@ -1197,7 +1198,7 @@ kbd{border:1px solid var(--bd);border-radius:5px;padding:0 5px;font-size:11px;fo
       case 'selftest': { S.selfTest = selfTest(); render(); toast(S.selfTest.pass ? `Self-test PASS: ${S.selfTest.got}/${S.selfTest.total} sample products parsed` : `Self-test FAIL: ${S.selfTest.got}/${S.selfTest.total} parsed`); break; }
     }
   });
-  document.addEventListener('keydown', e => {
+  const onKeydown = e => {
     if (host.style.display === 'none') return;
     const typing = root.activeElement && /INPUT|SELECT/.test(root.activeElement.tagName);
     if (e.key === 'Escape' && (S.pick || S.tgm)) { S.pick = false; S.tgm = false; render(); }
@@ -1207,7 +1208,8 @@ kbd{border:1px solid var(--bd);border-radius:5px;padding:0 5px;font-size:11px;fo
       else if (e.key.toLowerCase() === 's') S.scanning ? (S.ctl.stop = true) : openPicker();
     }
     if (!typing || e.key === 'Escape') e.stopPropagation();
-  }, true);
+  };
+  document.addEventListener('keydown', onKeydown, true);
 
   // ───────────────────────── Public API ─────────────────────────
   let prevOverflow = '';
@@ -1282,11 +1284,14 @@ kbd{border:1px solid var(--bd);border-radius:5px;padding:0 5px;font-size:11px;fo
     destroy() {
       retired = true; if (S.ctl) S.ctl.stop = true; clearInterval(locationWatch);
       if (host.style.display !== 'none') document.documentElement.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', onKeydown, true);
+      document.removeEventListener('visibilitychange', onVisible);
       host.remove(); fab.remove(); delete window.__FKM__;
     },
     toggle() { host.style.display === 'none' ? api.show() : api.hide(); }
   };
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && !retired && host.style.display !== 'none') render(); });
+  function onVisible() { if (!document.hidden && !retired && host.style.display !== 'none') render(); }
+  document.addEventListener('visibilitychange', onVisible);
   window.__FKM__ = api;
   document.body.appendChild(host);
   document.body.appendChild(fab);
