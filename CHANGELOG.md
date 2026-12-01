@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.1.1 — 2026-12-01
+- Panel has its own Flipkart Minutes look: Flipkart blue header, yellow logo mark and Scan button, sharp corners, compact shadowed cards. Light and dark themes both updated; features unchanged.
+
 ## v2.1.0 — 2026-12-01
 - Added: version badge (`v2.1.0`) in the header and an "Update available" banner with a Reload button when a newer release is published (`version.json`).
 - Changed: the install button and mobile loader always fetch the latest build (no cache) and replace an older panel already open in the tab. The userscript gets `@updateURL`.
