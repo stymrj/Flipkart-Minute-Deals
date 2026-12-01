@@ -4,6 +4,14 @@
 - Added: version badge (`v2.1.0`) in the header and an "Update available" banner with a Reload button when a newer release is published (`version.json`).
 - Changed: the install button and mobile loader always fetch the latest build (no cache) and replace an older panel already open in the tab. The userscript gets `@updateURL`.
 - Added: delivery-location chip under the header showing the Minutes pincode from your session. Tapping it opens Flipkart's location picker and the panel reopens with the new pincode, with a "Scan again" hint.
+- Added: the full Amazon Now Deals v2.4.3 workspace, built on Flipkart's own Rome API, pincode and parser:
+  - Scans: Top discounts mode (pages 1–2 of every aisle, with an optional keyword) and Deep scan mode (chosen aisles, 1–5 pages each).
+  - Scan presets: Grocery steals, Biggest discounts and Wider search.
+  - Filters: discount bands (0–29% … 80%+), price bands, a category picker, brand search, unit-price sort and deal signals (price drops, lowest ever, Save ₹100+).
+  - Results: Best deals, All deals and Saved tabs, with a grid or list view.
+  - Scan details: pages, parsed and kept counts and a stop reason for each aisle. Clear errors when the session has no Minutes address or Flipkart refuses it.
+  - Tools: a debug report (pincode only, no address text) and formula-safe CSV and JSON exports.
+- Changed: the theme defaults to light, and old price ranges carry over to the new price bands. The Telegram bot token is now kept only for the open panel and is no longer saved in the browser, so re-enter it after a reload.
 
 ## v2.0.0 — 2026-11-08
 - Changed (2026-11-24): browser panel redesigned after Amazon Now Deals v2: white header, filters in a compact panel above the results instead of a sidebar (scan, pincode and export now sit in the ☰ menu drawer). The min-discount and max-price sliders are replaced by one-tap pills: discount (Any / 30 / 50 / 60 / 70%+) and price ranges (Under ₹50 … Above ₹500, pick up to 2). In stock / New or dropped / Saved are toggle pills, and a Quick search grid sets common grocery keywords. A bar above the results shows the deal count and each active filter with a remove button and Clear all. All deals adds a sub-category picker and a brand picker with counts. Cards are denser (5 across on a laptop) with uncropped product images and a stronger discount badge. No version bump (stays 2.0.0).
