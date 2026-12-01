@@ -55,7 +55,7 @@ Scans the Flipkart Minutes categories you pick and shows the biggest discounts f
 
 **Bookmarklet (desktop).** Run `node build.js`, open `index.html`, and drag the **Flipkart Minutes Deals** button to your bookmarks bar. Open flipkart.com and click the bookmark.
 
-**Bookmarklet (mobile).** On the install page, tap **Copy mobile loader**. It is a bookmark of about 380 characters that loads the latest version from GitHub Pages, so it fits on any phone. Create a bookmark named **Flipkart Minutes Deals**, paste it as the address, and run it from the address bar on flipkart.com. The full bookmarklet (about 70 KB, no network needed) is in `dist/bookmarklet.txt`.
+**Bookmarklet (mobile).** On the install page, tap **Copy mobile loader**. It is a bookmark of about 350 characters that always loads the latest version from GitHub Pages, so it fits on any phone. The desktop install button uses the same auto-updating loader, and an open panel shows "Update available" when a newer release is out. Create a bookmark named **Flipkart Minutes Deals**, paste it as the address, and run it from the address bar on flipkart.com. The full bookmarklet (about 70 KB, no network needed) is in `dist/bookmarklet.txt`.
 
 **Userscript.** Install `dist/minutes-deal-radar.user.js` in Tampermonkey or Violentmonkey. A small Deals button appears on every flipkart.com page.
 

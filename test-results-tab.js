@@ -1,7 +1,7 @@
 // Regression test: sample Rome payload -> parser -> real card() render.
 // Fixture (12 products: 6 standard productInfo + 3 Atlas + 3 MRCSV cards)
 // must parse to 12 products and render 12 cards in the results grid.
-// Also covers: self-test, CSV/JSON serialise, multi-keyword search.
+// Also covers: self-test, CSV export, search, discount/price/brand/category filters.
 // Usage: node test-results-tab.js   (paths are relative to this file)
 const fs = require('fs');
 const path = require('path');
@@ -22,12 +22,19 @@ function slice(startMark, endMark, name) {
 // Parser slice: price -> extract (covers fromParts, normalise, parseDls,
 // SELFTEST + selfTest). serialise slice and matchQuery slice likewise.
 eval(slice('  function price(v) {', '  const allowed = ', 'parser'));
-// byDisc is a const in src, so a plain eval() would scope it to the eval
-// itself: capture the comparator expression instead of the declaration.
-const byDisc = eval(slice('  const byDisc = ', '  function bestView', 'byDisc').replace(/^\s*const byDisc =\s*/, '').replace(/;\s*$/, ''));
-eval(slice('  function card(p, fav, qtyMap) {', '  const byDisc = ', 'card'));
-eval(slice('  function listText() {', '  // Add products from any source', 'serialise'));
-eval(slice('  // Comma separates OR groups', '  function filtered(skip) {', 'matchQuery'));
+eval(slice('  function card(p, fav, qtyMap) {', '  function bestView', 'card'));
+eval(slice('  function toCSV(', '  const pincodeIn', 'toCSV'));
+eval(slice('  function brandLabel(', '  function toCSV(', 'brandLabel'));
+const unitLabel = () => '';
+// Filtering block: sorts, bands and filtered() over a stubbed panel state.
+const filterSrc = slice('  // ───────────────────────── Filtering', '  // ───────────────────────── UI', 'filtering');
+const lib = new Function('store', 'S', '$inr', 'brandLabel', filterSrc + '\nreturn { SORTS, filtered, PRICE_BANDS };');
+const st0 = { minDisc: 0, discountBands: [], priceBand: [], maxPrice: 0, stockOnly: false, favs: [], hidden: [], sort: 'disc', prices: {}, list: {} };
+const panel = (products, extra) => {
+  const store = Object.assign({}, st0, extra && extra.store), S = Object.assign({ q: '', cat: [], products: new Map(products.map(p => [p.id, p])) }, extra && extra.S);
+  return lib(store, S, $inr, brandLabel);
+};
+const byDisc = panel([]).SORTS.disc[1];
 
 let failures = 0;
 const check = (label, ok, extra) => {
@@ -71,7 +78,7 @@ const best = hi.filter(p => p.inStock && p.disc >= 30).slice().sort(byDisc);
 check('highest-discount item sorts first for Best deals', best[0] && best[0].title === 'HD Clearance Mixer 95' && best[0].disc === 95);
 const bestHtml = best.slice(0, 12).map(p => card(p, false, {})).join('');
 check('Best-deals grid renders the 95% item first', bestHtml.indexOf('HD Clearance Mixer 95') !== -1 && bestHtml.indexOf('HD Clearance Mixer 95') < bestHtml.indexOf('HD String MRP Rice 90'));
-check('Best-deals grid shows the 95% badge', bestHtml.includes('95% OFF'));
+check('Best-deals grid shows the 95% badge', bestHtml.includes('95% <small>OFF</small>'));
 
 // Render: the real card() must emit one <article class="card" per product.
 const gridHtml = items.map(p => card(p, false, {})).join('');
@@ -79,7 +86,7 @@ const cards = (gridHtml.match(/<article class="card/g) || []).length;
 console.log('Cards rendered:', cards);
 check('cards rendered equals input count', cards === 12, cards + ' of 12');
 check('card shows first title', gridHtml.includes('Test Atta 1 kg'));
-check('card shows discount badge', gridHtml.includes('50% OFF'));
+check('card shows discount badge', gridHtml.includes('50% <small>OFF</small>'));
 check('card shows price', gridHtml.includes('₹120'));
 
 // Self-test button path (same function the sidebar calls).
@@ -87,22 +94,22 @@ const st = selfTest();
 console.log('selfTest():', JSON.stringify(st));
 check('self-test passes', st.pass && st.got === 3 && st.total === 3);
 
-// Export serialisers.
-const s2 = serialise(items);
-check('CSV has header + 12 rows', s2.csv.split('\n').length === 13);
-check('JSON parses to 12 objects', JSON.parse(s2.json).length === 12);
-check('JSON keeps discount field', JSON.parse(s2.json)[0].discountPct === items[0].disc);
-
-// Multi-keyword search: comma = OR, spaces = AND inside a group.
-const atta = { title: 'Test Atta 1 kg', cat: 'Staples' };
-check('search: single word matches', matchQuery(atta, 'atta') === true);
-check('search: comma is OR', matchQuery(atta, 'rice, atta') === true);
-check('search: spaces are AND', matchQuery(atta, 'atta rice') === false);
-check('search: empty query matches all', matchQuery(atta, '') === true);
-check('price bands: none selected matches any price', inBands({ price: 999 }, []) === true);
-check('price bands: ₹50–100 includes 50, excludes 100', inBands({ price: 50 }, ['50']) && !inBands({ price: 100 }, ['50']));
-check('price bands: two bands are OR', inBands({ price: 30 }, ['u50', '200']) && inBands({ price: 250 }, ['u50', '200']) && !inBands({ price: 120 }, ['u50', '200']));
-check('price bands: above ₹500 has no upper limit', inBands({ price: 4999 }, ['500']));
+// CSV export (formula-safe) and filters.
+const csv = toCSV(items);
+check('CSV has header + 12 rows', csv.split('\n').length === 13);
+check('CSV neutralises spreadsheet formulas', toCSV([{ title: '=HYPERLINK(1)', brand: '', cat: '', price: 1, mrp: 2, disc: 50, save: 1, inStock: true, url: '' }]).includes("\"'=HYPERLINK"));
+const atta = { id: 'a', title: 'Test Atta 1 kg', cat: 'Staples', brand: 'Test', price: 120, mrp: 240, disc: 50, save: 120, inStock: true };
+const rice = { id: 'r', title: 'Test Rice 5 kg', cat: 'Staples', brand: 'Other', price: 450, mrp: 500, disc: 10, save: 50, inStock: true };
+const run = extra => panel([atta, rice], extra).filtered().map(p => p.id).join(',');
+check('search: single word matches', run({ S: { q: 'atta' } }) === 'a');
+check('search: spaces are AND', run({ S: { q: 'atta rice' } }) === '');
+check('search: comma is OR', run({ S: { q: 'atta, rice' } }) === 'a,r' && run({ S: { q: 'atta, dal' } }) === 'a');
+check('search: empty query matches all, sorted by discount', run() === 'a,r');
+check('min discount drops shallow deals', run({ store: { minDisc: 30 } }) === 'a');
+check('discount band 50-59% keeps only that band', run({ store: { discountBands: [50] } }) === 'a');
+check('price bands are OR', run({ store: { priceBand: ['under200', 'under500'] } }) === 'a,r' && run({ store: { priceBand: ['under200'] } }) === 'a');
+check('brand filter', run({ S: { brand: 'other' } }) === 'r');
+check('category filter', run({ S: { cat: ['Staples'] } }) === 'a,r' && run({ S: { cat: ['Snacks'] } }) === '');
 
 if (failures) { console.log('FAIL: ' + failures + ' check(s) failed'); process.exit(1); }
 console.log('PASS: all 12 cards render');

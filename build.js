@@ -6,6 +6,7 @@ const PAGES = 'https://satyamraj.in/Flipkart-Minute-Deals/';
 const LOADER_OK = true;
 const src = path.join(__dirname, 'src/deals.js');
 let code = fs.readFileSync(src, 'utf8');
+const version = code.match(/const BUILD = \{ version: '(\d+\.\d+\.\d+)'/)[1];
 // The stylesheet is a template string, so terser leaves it alone: squeeze its whitespace first.
 code = code.replace(/(const CSS = `)([\s\S]*?)(`;)/, (_, a, css, b) => a + css.replace(/\s*\n\s*/g, '').replace(/\s*([{};,>])\s*/g, '$1').replace(/;}/g, '}') + b);
 try {
@@ -19,16 +20,19 @@ try {
 const toUrl = js => 'javascript:' + js.replace(/%/g, '%25').replace(/#/g, '%23').replace(/\r?\n/g, '%0A');
 const bookmarklet = toUrl('(function(){' + code + '})()');
 // Mobile loader: a few hundred characters that fetch the latest build from GitHub Pages.
-const loader = !LOADER_OK ? bookmarklet : toUrl("(function(){if(window.__FKM__)return window.__FKM__.toggle();fetch('" + PAGES + "dist/deals.js?'+Date.now()).then(function(r){if(!r.ok)throw Error('HTTP '+r.status);return r.text()}).then(function(t){(0,eval)(t)}).catch(function(e){alert('PriceDrop Hunter could not load: '+e.message+'. Try the full bookmarklet or the userscript.')})})()");
+const loader = !LOADER_OK ? bookmarklet : toUrl("(function(){fetch('" + PAGES + "dist/deals.js?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw Error('HTTP '+r.status);return r.text()}).then(function(t){(0,eval)(t)}).catch(function(e){alert('PriceDrop Hunter could not load: '+e.message+'. Try the full bookmarklet or the userscript.')})})()");
 fs.mkdirSync(path.join(__dirname, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(__dirname, 'dist/bookmarklet.txt'), bookmarklet);
 fs.writeFileSync(path.join(__dirname, 'dist/loader.txt'), loader);
-fs.writeFileSync(path.join(__dirname, 'dist/deals.js'), code);
+fs.writeFileSync(path.join(__dirname, 'dist/deals.js'), '/*! Flipkart Minutes Deals release: ' + version + ' */\n' + code);
+fs.writeFileSync(path.join(__dirname, 'version.json'), JSON.stringify({ version }) + '\n');
 // Tampermonkey/Violentmonkey build: loads quietly, adds a floating launcher button.
 const header = `// ==UserScript==
 // @name         PriceDrop Hunter for Flipkart Minutes
 // @namespace    minutes-deal-radar
-// @version      2.0.0
+// @version      ${version}
+// @downloadURL  ${PAGES}dist/minutes-deal-radar.user.js
+// @updateURL    ${PAGES}dist/minutes-deal-radar.user.js
 // @description  Scan every Flipkart Minutes department in seconds, rank deals by real savings, and track price drops between scans.
 // @match        https://www.flipkart.com/*
 // @run-at       document-idle
@@ -50,5 +54,5 @@ fs.writeFileSync(path.join(__dirname, 'dist/minutes-deal-radar.user.js'), header
 const attr = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 const tpl = fs.readFileSync(path.join(__dirname, 'src/index.tpl.html'), 'utf8');
 // Function replacements: a string would treat `$&` / `$'` inside the code as patterns.
-fs.writeFileSync(path.join(__dirname, 'index.html'), tpl.replace('__BOOKMARKLET__', () => attr(bookmarklet)).replace('__LOADER__', () => attr(loader)));
+fs.writeFileSync(path.join(__dirname, 'index.html'), tpl.replace('__BOOKMARKLET__', () => attr(bookmarklet)).replace(/__LOADER__/g, () => attr(loader)));
 console.log('bookmarklet:', (bookmarklet.length / 1024).toFixed(1), 'KB · mobile loader:', loader.length, 'chars');
