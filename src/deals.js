@@ -1046,7 +1046,7 @@ kbd{border:1px solid var(--bd);border-radius:5px;padding:0 5px;font-size:11px;fo
     Object.assign(pick, { mode: 'top', minDisc: id === 'steals' ? 70 : id === 'high' ? 80 : 50,
       discounts: [], prices: id === 'steals' ? ['under50'] : [], maxPrice: 0 });
   }
-  const BROWSE_GROUPS = GROUPS.filter(g => g.subs.some(([node]) => /^\d+$/.test(node)));
+  const BROWSE_GROUPS = GROUPS;
   function scanFields(pick) {
     const deep = pick.mode === 'deep';
     return `<div class="scan-fields">
