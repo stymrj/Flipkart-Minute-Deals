@@ -4,7 +4,23 @@
  */
 (function () {
   'use strict';
-  if (window.__FKM__) { window.__FKM__.toggle(); return; }
+  const BUILD = { version: '2.1.0' };
+  const RELEASE_URL = 'https://satyamraj.in/Flipkart-Minute-Deals/';
+  function isNewerVersion(candidate, current) {
+    const valid = /^\d+\.\d+\.\d+$/;
+    if (typeof candidate !== 'string' || typeof current !== 'string' || !valid.test(candidate) || !valid.test(current)) return false;
+    const incoming = candidate.split('.').map(Number), running = current.split('.').map(Number);
+    for (let i = 0; i < 3; i++) if (incoming[i] !== running[i]) return incoming[i] > running[i];
+    return false;
+  }
+  const previous = window.__FKM__;
+  if (previous) {
+    const running = previous.build && previous.build.version;
+    if (running === BUILD.version || isNewerVersion(running, BUILD.version)) { previous.toggle(); return; }
+    // Older panel in this tab: replace it with this release.
+    if (previous.destroy) previous.destroy();
+    else { previous.hide(); document.getElementById('fkm-host')?.remove(); document.getElementById('fkm-fab')?.remove(); delete window.__FKM__; }
+  }
   // The page's own window (a userscript sandbox wraps `window`).
   const W = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
 
@@ -546,6 +562,13 @@ header{display:flex;align-items:center;gap:10px;padding:0 18px;height:68px;flex:
 .logo b{display:block;font-weight:800;font-size:16px;letter-spacing:-.3px;line-height:1.15}
 .logo small{display:flex;align-items:center;gap:6px;font-weight:600;font-size:12px;line-height:1.3;margin-top:2px}
 .plat{font-style:normal;background:#ffd43b;color:#111;font-weight:800;border-radius:6px;padding:1px 7px;font-size:11.5px;letter-spacing:.01em;white-space:nowrap}
+.build-badge{font-size:10.5px;font-weight:800;background:var(--sf2);color:var(--mt);border-radius:99px;padding:0 7px;white-space:nowrap}
+.update-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 16px;background:var(--sf2);font-weight:700;font-size:13px}
+.delivery-line{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;padding:2px 12px;font-size:13px}
+.location-chip{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 10px;border-radius:9px;font-weight:750;color:var(--ac)}
+.location-chip:hover,.location-chip:focus-visible{background:var(--sf2)}
+.location-text{max-width:min(62vw,420px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.location-hint{color:var(--mt);font-weight:600}
 .flag{font-size:10.5px;font-weight:800;background:var(--sf2);color:var(--mt);border-radius:5px;padding:0 6px;letter-spacing:.03em;text-transform:uppercase}
 .search{flex:1;max-width:540px;min-width:140px;position:relative;display:flex;align-items:center}
 .search .i{position:absolute;left:13px;color:#7a808c;pointer-events:none}
@@ -755,7 +778,43 @@ kbd{border:1px solid var(--bd);border-radius:5px;padding:0 5px;font-size:11px;fo
   root.innerHTML = '<style>' + CSS + '</style><div class="app" id="app"></div>';
   const app = root.getElementById('app');
 
-  let sideOpen = false;
+  let sideOpen = false, locationHint = false, locationRequested = false, lastPincode = '', locationWatch = 0;
+  const locationKey = KEY + ':delivery-pincode';
+  try { if (!OFFSITE) lastPincode = sessionStorage.getItem(locationKey) || ''; } catch (e) { /* storage unavailable */ }
+  // After an address change Flipkart updates "mypin" before the page state.
+  const livePincode = () => { try { const pin = localStorage.getItem('mypin'); if (/^[1-9][0-9]{5}$/.test(pin || '')) return pin; } catch (e) { /* storage unavailable */ } return activePincode(); };
+  function syncDeliveryLocation() {
+    const pincode = livePincode();
+    if (pincode && pincode !== lastPincode) {
+      if (lastPincode || locationRequested) { S.locationChanged = true; noLocation = false; }
+      locationHint = false;
+      lastPincode = pincode;
+      try { sessionStorage.setItem(locationKey, pincode); } catch (e) { /* storage unavailable */ }
+    }
+    return pincode;
+  }
+  function nativeLocationButton() {
+    const candidates = document.querySelectorAll('header a, header button, header [role="button"], header div, [class*="ocation"], [data-testid*="ocation"]');
+    for (const node of candidates) {
+      if (host.contains(node) || node.closest('#fkm-host, #fkm-fab')) continue;
+      const text = (node.textContent || '').trim();
+      if (!text || text.length > 80 || !/deliver|location|pincode|\b[1-9][0-9]{5}\b/i.test(text)) continue;
+      const button = node.closest('a, button, [role="button"]') || node;
+      if (button.getClientRects().length && getComputedStyle(button).visibility === 'visible') return button;
+    }
+    return null;
+  }
+  function watchLocationChange() {
+    const before = livePincode();
+    let ticks = 0;
+    clearInterval(locationWatch);
+    locationWatch = setInterval(() => {
+      ticks++;
+      if (ticks > 120 || !window.__FKM__) { clearInterval(locationWatch); return; }
+      const pincode = livePincode();
+      if (pincode && pincode !== before) { clearInterval(locationWatch); api.show(); }
+    }, 1000);
+  }
   const groupChip = g => `<button class="chip ${store.groups.includes(g.id) ? 'on' : ''}" data-act="grp" data-id="${g.id}">${esc(g.name)}</button>`;
   function scanUI() {
     return `<div><h4>${ic('scan', 15)}Scan</h4>
@@ -945,15 +1004,18 @@ kbd{border:1px solid var(--bd);border-radius:5px;padding:0 5px;font-size:11px;fo
     const count = Object.values(store.list).reduce((a, b) => a + b, 0);
     const pct = S.total ? Math.round(S.done / S.total * 100) : 0;
     const capture = typeof captureUI === 'function' && !OFFSITE;
+    const pincode = OFFSITE ? '' : syncDeliveryLocation();
     app.className = 'app' + (dark ? ' dark' : '');
     app.innerHTML = `<header><button class="ib menu-btn" data-act="side" title="Menu">${ic('menu')}</button>
- <div class="logo"><span class="mk">${ic('arrowdown', 20)}</span><div><b>PriceDrop Hunter</b><small><i class="plat">${esc(PLATFORM)}</i>${OFFSITE ? '<span class="flag">Not on store</span>' : ''}</small></div></div>
+ <div class="logo"><span class="mk">${ic('arrowdown', 20)}</span><div><b>PriceDrop Hunter</b><small><i class="plat">${esc(PLATFORM)}</i><span class="build-badge">v${BUILD.version}</span>${OFFSITE ? '<span class="flag">Not on store</span>' : ''}</small></div></div>
  <label class="search">${ic('search', 17)}<input data-in="q" placeholder="Search products or brands" title="Comma = or" value="${esc(S.q)}"><kbd>/</kbd></label><span class="sp"></span>
  ${capture ? '' : S.scanning ? `<button class="sb stop" data-act="stop">${ic('stop', 16)}<span class="lb">Stop</span></button>` : `<button class="sb" data-act="scan">${ic('scan', 16)}<span class="lb">Scan</span></button>`}
  <button class="hb tgb" data-act="tgopen" title="Telegram alerts">${ic('send', 16)}<span class="lb">Telegram</span><span class="dot ${store.tg.on && tgReady() ? 'on' : ''}"></span></button>
  <button class="ib" data-act="theme" title="${dark ? 'Light' : 'Dark'} mode">${ic(dark ? 'sun' : 'moon')}</button>
  <button class="hb" data-act="panel" title="Shopping list">${ic('bag')}<span class="lb">List</span>${count ? `<span class="n">${count}</span>` : ''}</button>
  <button class="ib" data-act="close" title="Close (Esc)">${ic('x')}</button>${S.scanning ? `<div class="prog" style="width:${pct}%"></div>` : ''}</header>
+ ${updateVersion ? `<div class="update-banner"><span role="status">Update available v${esc(updateVersion)}</span><button class="hb" data-act="update">Reload</button></div>` : ''}
+ ${!OFFSITE ? `<div class="delivery-line"><button class="location-chip" data-act="delivery">${ic('bag', 15)}<span class="location-text">${pincode ? 'Delivering to ' + esc(pincode) : 'Set location'}</span>${ic('ext', 12)}</button>${locationHint ? '<span class="location-hint">Change your pincode from the location bar at the top of Flipkart Minutes, then scan again.</span>' : S.locationChanged ? '<span class="location-hint" role="status">Location changed. Scan again for this area.</span>' : ''}</div>` : ''}
  <div class="body">${sideOpen ? '<div class="scrim side" data-act="side"></div>' : ''}${sidebar()}${mainView()}</div>${S.panel ? '<div class="scrim" data-act="closepanel"></div>' : ''}${drawer()}${S.pick ? pickerUI() : ''}${S.tgm ? tgModal() : ''}<div class="toast" id="toast"></div>`;
     const m = root.getElementById('main'); if (m) m.scrollTop = keepScroll;
     const a = root.querySelector('aside'); if (a) a.scrollTop = sideScroll;
@@ -1081,6 +1143,13 @@ kbd{border:1px solid var(--bd);border-radius:5px;padding:0 5px;font-size:11px;fo
     store._cache = store._cache || {};
     switch (a) {
       case 'close': api.hide(); break;
+      case 'update': void reloadBuild(); break;
+      case 'delivery': {
+        const button = nativeLocationButton();
+        if (button) { locationRequested = true; api.hide(); button.click(); watchLocationChange(); }
+        else { locationHint = !locationHint; render(); }
+        break;
+      }
       case 'theme': store.theme = app.classList.contains('dark') ? 'light' : 'dark'; save(); render(); break;
       case 'side': sideOpen = !sideOpen; render(); break;
       case 'panel': S.panel = !S.panel; render(); break;
@@ -1145,6 +1214,7 @@ kbd{border:1px solid var(--bd);border-radius:5px;padding:0 5px;font-size:11px;fo
   // Floating button left on the store page while the panel is closed (drag it up or down).
   const HD = (CSS.match(/--hd:(#[0-9a-f]{3,8})/i) || [])[1] || '#2874f0';
   const fab = document.createElement('div');
+  fab.id = 'fkm-fab';
   fab.style.cssText = 'all:initial;position:fixed;z-index:2147483646;right:14px;display:none';
   const fabRoot = fab.attachShadow({ mode: 'open' });
   fabRoot.innerHTML = `<style>
@@ -1174,11 +1244,49 @@ kbd{border:1px solid var(--bd);border-radius:5px;padding:0 5px;font-size:11px;fo
     const n = S.products.size ? filtered().length : 0;
     fabRoot.querySelector('.n').textContent = n ? String(n) : '';
   }
+  let updateVersion = '', checkingUpdate = false, reloadingBuild = false, retired = false;
+  async function releaseFile(file) {
+    const response = await fetch(RELEASE_URL + file + '?t=' + Date.now(), { cache: 'no-store' });
+    if (!response.ok) throw new Error('Release unavailable');
+    return response;
+  }
+  async function checkForUpdate() {
+    if (checkingUpdate || retired) return;
+    checkingUpdate = true;
+    try {
+      const { version } = await (await releaseFile('version.json')).json();
+      const newer = isNewerVersion(version, BUILD.version) ? version : '';
+      if (!retired && newer !== updateVersion) { updateVersion = newer; if (host.style.display !== 'none') render(); }
+    } catch (e) { /* offline or blocked by the page */ }
+    finally { checkingUpdate = false; }
+  }
+  async function reloadBuild() {
+    if (reloadingBuild || !updateVersion) return;
+    reloadingBuild = true;
+    try {
+      const code = await (await releaseFile('dist/deals.js')).text();
+      if (!isNewerVersion(code.match(/^\/\*! Flipkart Minutes Deals release: (\d+\.\d+\.\d+) \*\//)?.[1], BUILD.version)) throw new Error('Release is not yet available');
+      if (typeof GM_xmlhttpRequest === 'function') new Function('window', 'GM_xmlhttpRequest', 'unsafeWindow', code)(window, GM_xmlhttpRequest, W);
+      else (0, eval)(code);
+      if (!isNewerVersion(window.__FKM__?.build?.version, BUILD.version)) throw new Error('Release did not start');
+    } catch (e) { if (!retired) location.reload(); }
+    finally { reloadingBuild = false; }
+  }
   const api = {
-    show() { fab.style.display = 'none'; host.style.display = 'block'; if (!OFFSITE && !S.scanning && !S.products.size && typeof captureUI !== 'function') setTimeout(openPicker, 300); prevOverflow = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden'; render(); },
+    build: BUILD,
+    show() {
+      fab.style.display = 'none'; host.style.display = 'block'; if (!OFFSITE && !S.scanning && !S.products.size && typeof captureUI !== 'function') setTimeout(openPicker, 300); prevOverflow = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden'; render();
+      void checkForUpdate();
+    },
     hide() { host.style.display = 'none'; document.documentElement.style.overflow = prevOverflow; updateFab(); placeFab(); fab.style.display = 'block'; },
+    destroy() {
+      retired = true; if (S.ctl) S.ctl.stop = true; clearInterval(locationWatch);
+      if (host.style.display !== 'none') document.documentElement.style.overflow = prevOverflow;
+      host.remove(); fab.remove(); delete window.__FKM__;
+    },
     toggle() { host.style.display === 'none' ? api.show() : api.hide(); }
   };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !retired && host.style.display !== 'none') render(); });
   window.__FKM__ = api;
   document.body.appendChild(host);
   document.body.appendChild(fab);

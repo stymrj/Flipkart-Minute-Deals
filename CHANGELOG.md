@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.1.0 — 2026-12-01
+- Added: version badge (`v2.1.0`) in the header and an "Update available" banner with a Reload button when a newer release is published (`version.json`).
+- Changed: the install button and mobile loader always fetch the latest build (no cache) and replace an older panel already open in the tab. The userscript gets `@updateURL`.
+- Added: delivery-location chip under the header showing the Minutes pincode from your session. Tapping it opens Flipkart's location picker and the panel reopens with the new pincode, with a "Scan again" hint.
+
 ## v2.0.0 — 2026-11-08
 - Changed (2026-11-24): browser panel redesigned after Amazon Now Deals v2: white header, filters in a compact panel above the results instead of a sidebar (scan, pincode and export now sit in the ☰ menu drawer). The min-discount and max-price sliders are replaced by one-tap pills: discount (Any / 30 / 50 / 60 / 70%+) and price ranges (Under ₹50 … Above ₹500, pick up to 2). In stock / New or dropped / Saved are toggle pills, and a Quick search grid sets common grocery keywords. A bar above the results shows the deal count and each active filter with a remove button and Clear all. All deals adds a sub-category picker and a brand picker with counts. Cards are denser (5 across on a laptop) with uncropped product images and a stronger discount badge. No version bump (stays 2.0.0).
 - Fixed (2026-11-23): Telegram bot — when Flipkart refuses the session (expired cookie, no Minutes address) the bot now sends one "Alerts are paused" message per day instead of going quiet, and still fails the Actions run. The daily digest keeps the "was ₹X" line for items that got cheaper. `--json` no longer publishes an empty feed when every aisle failed. Feed workflow: the `feed` branch now holds only `deals.json` (it was a copy of the whole repo) and a failed scan fails the scan step. Browser: shopping-list "Open all" now opens saved items that are not in the current scan; the second "Mobile Accessories" aisle is renamed "Electronics & Gadgets". New `test-bot.js` and a Tests workflow that runs every test on pull requests. No version bump (stays 2.0.0).
