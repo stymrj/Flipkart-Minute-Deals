@@ -136,8 +136,9 @@
     let lastErr;
     for (let attempt = 0; attempt < 4; attempt++) {
       if (signal.stop) throw new Error('stopped');
+      const tried = dc;
       try {
-        const r = await W.fetch('https://' + dc + '.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false', {
+        const r = await W.fetch('https://' + tried + '.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false', {
           method: 'POST', mode: 'cors', credentials: 'include',
           headers: { accept: '*/*', 'accept-language': 'en-US,en;q=0.9', 'content-type': 'application/json', flipkart_secure: 'true', 'x-user-agent': ua },
           body: JSON.stringify(body)
@@ -145,7 +146,7 @@
         if (r.status === 406) { // "DC Change": this pincode lives in another data centre, retry there
           const j = await r.json().catch(() => null);
           const id = j && j.RESPONSE && j.RESPONSE.id;
-          if (id && String(id) !== dc) { dc = String(id); continue; }
+          if (id && String(id) !== tried) { dc = String(id); continue; }
           return null;
         }
         if (r.status === 429 || r.status >= 500) { if (S.diag) S.diag.rateLimited++; throw new Error('HTTP ' + r.status); }
