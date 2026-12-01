@@ -443,8 +443,8 @@
       S.diag = S.diag || { emptyCats: [] };
       let items;
       try { items = await fetchPage(job, page, ctl); } catch (e) { items = []; }
-      const words = String(job.q || '').toLowerCase().split(/\s+/).filter(Boolean);
-      const out = words.length ? items.filter(p => words.every(w => (p.title + ' ' + p.cat).toLowerCase().includes(w))) : items.slice();
+      const groups = queryGroups(job.q);
+      const out = groups.length ? items.filter(p => matchesQuery((p.title + ' ' + p.brand + ' ' + p.cat).toLowerCase(), groups)) : items.slice();
       // Page on while the discount-sorted listing still reaches this scan's minimum discount.
       out.more = page < (job.kind === 'top' ? 2 : store.depth) && items.totalFound >= 6 && items.tailDisc >= scanFilters(store).min;
       out.cards = items.map(p => p.id);
@@ -667,8 +667,11 @@
     }
     return options;
   }
+  // Comma separates OR groups; spaces inside a group are AND.
+  const queryGroups = q => String(q || '').trim().toLowerCase().split(',').map(g => g.trim().split(/\s+/).filter(Boolean)).filter(g => g.length);
+  const matchesQuery = (text, groups) => !groups.length || groups.some(g => g.every(w => text.includes(w)));
   function filtered() {
-    const q = S.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const q = queryGroups(S.q);
     const fav = new Set(store.favs), hid = new Set(store.hidden);
     const discounts = selected(store.discountBands);
     const prices = selected(store.priceBand).map(id => PRICE_BANDS[id]).filter(Boolean);
@@ -687,7 +690,7 @@
       if ((S.favOnly || S.tab === 'saved') && !fav.has(p.id)) return;
       if (S.newOnly && !p.isNew && !p.was) return;
       if (S.preset && !PRESETS[S.preset][1](p)) return;
-      if (q.length) { const t = [p.title, p.brand, ...categoryPathsOf(p)].join(' ').toLowerCase(); if (!q.every(w => t.includes(w))) return; }
+      if (!matchesQuery([p.title, p.brand, ...categoryPathsOf(p)].join(' ').toLowerCase(), q)) return;
       out.push(p);
     });
     return out.sort(SORTS[effectiveSort()][1]);

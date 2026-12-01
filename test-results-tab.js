@@ -103,6 +103,7 @@ const rice = { id: 'r', title: 'Test Rice 5 kg', cat: 'Staples', brand: 'Other',
 const run = extra => panel([atta, rice], extra).filtered().map(p => p.id).join(',');
 check('search: single word matches', run({ S: { q: 'atta' } }) === 'a');
 check('search: spaces are AND', run({ S: { q: 'atta rice' } }) === '');
+check('search: comma is OR', run({ S: { q: 'atta, rice' } }) === 'a,r' && run({ S: { q: 'atta, dal' } }) === 'a');
 check('search: empty query matches all, sorted by discount', run() === 'a,r');
 check('min discount drops shallow deals', run({ store: { minDisc: 30 } }) === 'a');
 check('discount band 50-59% keeps only that band', run({ store: { discountBands: [50] } }) === 'a');
