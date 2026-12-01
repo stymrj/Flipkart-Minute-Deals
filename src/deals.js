@@ -733,7 +733,7 @@
   const CSS = `
 :host{all:initial}
 *{box-sizing:border-box;margin:0}
-.app{--bg:#f4f7f4;--sf:#fff;--sf2:#edf2ee;--tx:#162921;--mt:#476256;--bd:#d6e2d9;--pr:#076744;--pr2:#054d34;--ac:#fb641b;--on:#fff;--hd:#fff;--ok:#076744;--hot:#a1263f;--sel:#e2f3e8;--wash:#e7f2ec;--im:#f0f5ef;--hero:#e7f2e8;--shadow:0 8px 26px #1734290c;--gutter:clamp(16px,3vw,44px);
+.app{--bg:#f4f7f4;--sf:#fff;--sf2:#edf2ee;--tx:#162921;--mt:#476256;--bd:#d6e2d9;--pr:#076744;--pr2:#054d34;--ac:#2874f0;--on:#fff;--hd:#fff;--ok:#076744;--hot:#a1263f;--sel:#e2f3e8;--wash:#e7f2ec;--im:#f0f5ef;--hero:#e7f2e8;--shadow:0 8px 26px #1734290c;--gutter:clamp(16px,3vw,44px);
  position:absolute;inset:0;overflow:hidden;background:var(--bg);color:var(--tx);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
 .app.dark{color-scheme:dark;--bg:#101b18;--sf:#182721;--sf2:#24362e;--tx:#ecf5ef;--mt:#b0c8ba;--bd:#365146;--pr:#a4e4bd;--pr2:#cef3da;--ac:#146d4a;--hd:#17261f;--ok:#a4e4bd;--hot:#ff9bac;--sel:#224434;--wash:#203e31;--im:#22372e;--hero:#203b30;--shadow:0 8px 26px #0003}
 button,input,select{font:inherit;color:inherit}
