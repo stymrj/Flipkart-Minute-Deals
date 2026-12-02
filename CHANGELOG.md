@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.1.2 — 2026-12-02
+- Scans no longer stop early on aisles that only return Atlas/DLS cards: a low-discount recommendation card used to end paging before later pages with real deals were fetched.
+
 ## v2.1.1 — 2026-12-01
 - Panel has its own Flipkart Minutes look: Flipkart blue header, yellow logo mark and Scan button, sharp corners, compact shadowed cards. Light and dark themes both updated; features unchanged.
 
