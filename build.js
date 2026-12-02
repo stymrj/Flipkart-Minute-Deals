@@ -54,5 +54,5 @@ fs.writeFileSync(path.join(__dirname, 'dist/minutes-deal-radar.user.js'), header
 const attr = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 const tpl = fs.readFileSync(path.join(__dirname, 'src/index.tpl.html'), 'utf8');
 // Function replacements: a string would treat `$&` / `$'` inside the code as patterns.
-fs.writeFileSync(path.join(__dirname, 'index.html'), tpl.replace('__BOOKMARKLET__', () => attr(bookmarklet)).replace(/__LOADER__/g, () => attr(loader)));
+fs.writeFileSync(path.join(__dirname, 'index.html'), tpl.replace('__BOOKMARKLET__', () => attr(bookmarklet)).replace(/__LOADER__/g, () => attr(loader)).replace(/__VERSION__/g, () => version));
 console.log('bookmarklet:', (bookmarklet.length / 1024).toFixed(1), 'KB · mobile loader:', loader.length, 'chars');
