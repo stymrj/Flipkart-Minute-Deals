@@ -4,7 +4,7 @@
  */
 (function () {
   'use strict';
-  const BUILD = { version: '2.1.0' };
+  const BUILD = { version: '2.1.1' };
   const RELEASE_URL = 'https://satyamraj.in/Flipkart-Minute-Deals/';
   function isNewerVersion(candidate, current) {
     const valid = /^\d+\.\d+\.\d+$/;
@@ -733,7 +733,7 @@
   const CSS = `
 :host{all:initial}
 *{box-sizing:border-box;margin:0}
-.app{--bg:#f4f7f4;--sf:#fff;--sf2:#edf2ee;--tx:#162921;--mt:#476256;--bd:#d6e2d9;--pr:#076744;--pr2:#054d34;--ac:#087448;--on:#fff;--hd:#fff;--ok:#076744;--hot:#a1263f;--sel:#e2f3e8;--wash:#e7f2ec;--im:#f0f5ef;--hero:#e7f2e8;--shadow:0 8px 26px #1734290c;--gutter:clamp(16px,3vw,44px);
+.app{--bg:#f4f7f4;--sf:#fff;--sf2:#edf2ee;--tx:#162921;--mt:#476256;--bd:#d6e2d9;--pr:#076744;--pr2:#054d34;--ac:#2874f0;--on:#fff;--hd:#fff;--ok:#076744;--hot:#a1263f;--sel:#e2f3e8;--wash:#e7f2ec;--im:#f0f5ef;--hero:#e7f2e8;--shadow:0 8px 26px #1734290c;--gutter:clamp(16px,3vw,44px);
  position:absolute;inset:0;overflow:hidden;background:var(--bg);color:var(--tx);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
 .app.dark{color-scheme:dark;--bg:#101b18;--sf:#182721;--sf2:#24362e;--tx:#ecf5ef;--mt:#b0c8ba;--bd:#365146;--pr:#a4e4bd;--pr2:#cef3da;--ac:#146d4a;--hd:#17261f;--ok:#a4e4bd;--hot:#ff9bac;--sel:#224434;--wash:#203e31;--im:#22372e;--hero:#203b30;--shadow:0 8px 26px #0003}
 button,input,select{font:inherit;color:inherit}
@@ -985,6 +985,12 @@ kbd{border:1px solid var(--bd);border-radius:5px;padding:0 5px;font-size:11px;fo
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+/* store skin */
+.app{--bg:#f1f3f6;--sf:#fff;--sf2:#f0f4ff;--tx:#212121;--mt:#5f6368;--bd:#e0e0e0;--pr:#2874f0;--pr2:#1c5fd1;--ac:#c9440a;--on:#fff;--ok:#388e3c;--hot:#d32f2f;--sel:#e8f0fe;--wash:#eef4ff;--im:#fff;--hero:#e8f0fe;--hbg:#2370e8;--htx:#fff;--hmt:#dbe7ff;--hib:rgba(0,0,0,.16);--mk:#ffe500;--mkt:#2874f0;--hsb:#ffe500;--hsbt:#212121}
+.app.dark{--bg:#0f1420;--sf:#172030;--sf2:#1f2b40;--tx:#eef2fa;--mt:#a9b4c8;--bd:#2b3850;--pr:#6ea8ff;--pr2:#9cc3ff;--ac:#c9440a;--on:#fff;--ok:#6fcf73;--hot:#ff8a80;--sel:#1d2c47;--wash:#1a2840;--im:#1b2436;--hero:#1a2840;--hbg:#172337}
+header{background:var(--hbg);color:var(--htx);border-bottom:0;box-shadow:0 2px 8px rgba(0,0,0,.14)}header .logo small,header .flag{color:var(--hmt)}header .flag{background:var(--hib)}header .logo .mk{background:var(--mk);color:var(--mkt)}header .ib,header .hb{background:var(--hib);color:var(--htx);border-color:transparent}header .ib:hover,header .hb:hover{background:var(--hib);filter:brightness(1.15)}header .search input{background:#fff;color:#111;border-color:transparent}header .search input:focus{background:#fff;border-color:var(--hsb)}header .sb{background:var(--hsb);color:var(--hsbt)}header .dot{box-shadow:none}
+.card{border-radius:4px;border:0;box-shadow:0 1px 2px rgba(0,0,0,.16)}.card:hover{transform:none;box-shadow:0 3px 12px rgba(0,0,0,.18)}.grid{gap:10px}.btn,.sb,.ib,.hb,.search input,.search button,.fld{border-radius:2px}.chip{border-radius:4px}
+header .search input::placeholder{color:#5f6368;opacity:1}
 `;
   root.innerHTML = '<style>' + CSS + '</style><div class="app" id="app"></div>';
   const app = root.getElementById('app');
