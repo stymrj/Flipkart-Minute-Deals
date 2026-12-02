@@ -4,7 +4,7 @@
  */
 (function () {
   'use strict';
-  const BUILD = { version: '2.1.1' };
+  const BUILD = { version: '2.1.2' };
   const RELEASE_URL = 'https://satyamraj.in/Flipkart-Minute-Deals/';
   function isNewerVersion(candidate, current) {
     const valid = /^\d+\.\d+\.\d+$/;
