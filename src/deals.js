@@ -395,7 +395,9 @@
     // arbitrary discounts and sit last in the array, so reading the last
     // item's discount stopped paging after page 1 whenever a low-discount
     // card trailed a page full of 85-95% deals.
-    out.tailDisc = listingDiscs.length ? Math.min(...listingDiscs) : (out.length ? Math.min(...out.map(p => p.disc)) : 0);
+    // Atlas/DLS-only pages mix listing and recommendation cards, so their
+    // discounts can't end paging early; the page cap still bounds the scan.
+    out.tailDisc = listingDiscs.length ? Math.min(...listingDiscs) : (out.length ? Infinity : 0);
     out.totalFound = out.length;
     return out;
   }
