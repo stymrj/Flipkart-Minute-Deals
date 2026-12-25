@@ -13,7 +13,7 @@ Scans the Flipkart Minutes categories you pick and shows the biggest discounts f
 - **Pincode from the session:** the delivery pincode is read from the page's own session state, then cookies, then storage. The browser tool never invents one and never sends a different address than the one you already set. (The Telegram bot reads `PINCODE` if set, else the pincode saved in the session cookie, else 560032 — see the bot table below.)
 - **HTML fallback:** if the page-fetch API returns nothing usable for a category, Hunter reads the category page itself and parses the `__INITIAL_STATE__` JSON embedded in it.
 - **Empty-state diagnostics:** a scan that finds nothing now says why — signed out, no delivery address, rate-limited, or categories that returned no products — instead of a blank page.
-- **Self-test button:** the sidebar has a Self-test that runs the parser on a built-in sample payload (all three card shapes) and reports PASS/FAIL. Run it any time the results look wrong.
+- **Self-test button:** Tools has a Self-test that runs the parser on a built-in sample payload (all three card shapes) and reports PASS/FAIL. Run it any time the results look wrong.
 - **Deeper by default:** 3 pages per category in the browser tool (was 2); the Telegram bot still scans 2 pages per aisle by default (see `PAGES` below). 12 groups / 39 sub-categories (added Sports & Fitness, Fashion Accessories, Mobile Accessories, Paan Corner; fixed the broken Health & First Aid link).
 - **Multi-keyword search:** comma separates OR groups, spaces inside a group are AND — `atta, rice` finds either; `atta 1kg` needs both words.
 - **JSON export** alongside CSV, from the same filtered list.
@@ -39,7 +39,7 @@ Scans the Flipkart Minutes categories you pick and shows the biggest discounts f
 - Unit price (per kg, litre or piece) with a value sort
 - One-tap presets: under ₹99, 50% off, save ₹100+, price drops, lowest ever, best value
 - A setup checklist on first open, plus a "Why 0 results" box after an empty scan
-- Self-test button in the sidebar: parses a built-in sample payload and reports PASS/FAIL
+- Self-test button in Tools: parses a built-in sample payload and reports PASS/FAIL
 - In-stock-only filter, on by default (toggle it in Settings)
 - Keyboard shortcuts: `/` search, `S` scan (or stop a running scan), `Esc` close
 - Filters: search, category, brand, maximum price, minimum discount, stock, saved items
@@ -64,7 +64,7 @@ Scans the Flipkart Minutes categories you pick and shows the biggest discounts f
 1. Open the Flipkart Minutes store and click the bookmark (or the Deals button).
 2. Press **Scan**, pick categories, and set pages per category (1–5).
 3. Browse Best deals, All deals, or Saved. Heart items to track them, add them to the shopping list, or export CSV/JSON.
-4. If a scan returns nothing, read the **Why 0 results** box — it names the cause. If results look wrong, press **Self-test** in the sidebar: it parses a built-in sample and reports PASS/FAIL. Shortcuts: `/` search, `S` scan, `Esc` close.
+4. If a scan returns nothing, read the **Why 0 results** box — it names the cause. If results look wrong, press **Self-test** in Tools: it parses a built-in sample and reports PASS/FAIL. Shortcuts: `/` search, `S` scan, `Esc` close.
 
 ## Telegram alerts
 

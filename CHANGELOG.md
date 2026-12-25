@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.2.0 — 2026-12-25
+- The sidebar is gone, so deals use the full width. Export, self-test and settings open in a pop-up from the new Tools button.
+
 ## v2.1.2 — 2026-12-02
 - Scans no longer stop early on aisles that only return Atlas/DLS cards: a low-discount recommendation card used to end paging before later pages with real deals were fetched.
 

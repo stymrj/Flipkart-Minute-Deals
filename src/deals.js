@@ -4,7 +4,7 @@
  */
 (function () {
   'use strict';
-  const BUILD = { version: '2.1.2' };
+  const BUILD = { version: '2.2.0' };
   const RELEASE_URL = 'https://satyamraj.in/Flipkart-Minute-Deals/';
   function isNewerVersion(candidate, current) {
     const valid = /^\d+\.\d+\.\d+$/;
@@ -368,7 +368,7 @@
     }
   }
   // Built-in self-test payload: the same three parser shapes the live API serves.
-  // The Self-test button in the sidebar runs extract() on this and reports the count.
+  // The Self-test button in Tools runs extract() on this and reports the count.
   const SELFTEST = {"RESPONSE": {"slots": [{"slotData": {"widget": {"data": {"products": [{"productInfo": {"value": {"titles": {"title": "Self-Test Atta 1 kg"}, "pricing": {"finalPrice": {"value": 120}, "prices": [{"priceType": "MRP", "value": 240}]}, "media": {"images": [{"url": "https://example.com/a.jpg"}]}, "baseUrl": "/atta/p/itmTEST001"}}}]}}}}, {"slotData": {"widget": {"data": {"dlsData": {"gridData_0": {"value": [{"value": {"snb_hl_text_0": {"value": {"label_0": {"value": {"text": "Self-Test Rice 5 kg"}}, "label_3": {"value": 400}, "label_4": {"value": 199}, "label_2": {"value": "50% off"}}}, "col_0": {"action": {"url": "/rice/p/itmTEST002", "params": {"imageUrl": "https://example.com/b.jpg"}}}}}, {"value": {"hp_reco_pmu_product-card_0": {"value": {"label_2": {"value": {"text": "Self-Test Oil 1 L"}}, "label_4": {"value": 300}, "label_5": {"value": 149}, "label_15": {"value": "50% off"}, "stepperData_0": {"action": {"params": {"price": 149, "productImage": "https://example.com/c.jpg"}, "tracking": {"fsp": 149, "mrp": 300}}}, "box_5": {"action": {"url": "/oil/p/itmTEST003"}}}}}}]}}}}}}]}};
   function selfTest() {
     const items = extract(SELFTEST, 'Self-test');
@@ -993,6 +993,14 @@ kbd{border:1px solid var(--bd);border-radius:5px;padding:0 5px;font-size:11px;fo
 header{background:var(--hbg);color:var(--htx);border-bottom:0;box-shadow:0 2px 8px rgba(0,0,0,.14)}header .logo small,header .flag{color:var(--hmt)}header .flag{background:var(--hib)}header .logo .mk{background:var(--mk);color:var(--mkt)}header .ib,header .hb{background:var(--hib);color:var(--htx);border-color:transparent}header .ib:hover,header .hb:hover{background:var(--hib);filter:brightness(1.15)}header .search input{background:#fff;color:#111;border-color:transparent}header .search input:focus{background:#fff;border-color:var(--hsb)}header .sb{background:var(--hsb);color:var(--hsbt)}header .dot{box-shadow:none}
 .card{border-radius:4px;border:0;box-shadow:0 1px 2px rgba(0,0,0,.16)}.card:hover{transform:none;box-shadow:0 3px 12px rgba(0,0,0,.18)}.grid{gap:10px}.btn,.sb,.ib,.hb,.search input,.search button,.fld{border-radius:2px}.chip{border-radius:4px}
 header .search input::placeholder{color:#5f6368;opacity:1}
+/* Tools: a pop-up, never a sidebar */
+.app.dark{color-scheme:dark}
+aside{position:absolute;z-index:6;inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100% - 24px));max-height:calc(100% - 32px);padding:18px 20px 24px;gap:16px;border:0;border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.3);transition:none;visibility:hidden;scrollbar-width:thin;scrollbar-color:var(--bd) transparent}
+aside.open{transform:translate(-50%,-50%);visibility:visible;box-shadow:0 24px 70px rgba(0,0,0,.3)}
+aside>*{flex:none}.scrim.side{display:block;z-index:5}
+aside>.toolhead,aside>.sidehead{position:sticky;top:-18px;z-index:1;margin:-18px -20px 0;padding:16px 20px 8px;background:var(--sf)}
+.toolhead{display:flex;align-items:center;justify-content:space-between;gap:12px}.toolhead h3{font-size:18px}
+@media(max-width:900px){aside,aside.open{left:0;top:auto;bottom:0;transform:none;width:100%;max-height:88%;border-radius:20px 20px 0 0;padding-bottom:calc(24px + env(safe-area-inset-bottom))}}
 `;
   root.innerHTML = '<style>' + CSS + '</style><div class="app" id="app"></div>';
   const app = root.getElementById('app');
@@ -1118,7 +1126,7 @@ header .search input::placeholder{color:#5f6368;opacity:1}
  <div class="pf"><button class="btn ghost" data-act="tgtest">${ic('send', 16)}Send test</button><button class="btn" data-act="tgclose">Done</button></div></div>`;
   }
   function sidebar() {
-    return `<aside id="workspace-tools" class="${sideOpen ? 'open' : ''}" aria-label="Tools and settings">
+    return `<aside id="workspace-tools" class="${sideOpen ? 'open' : ''}" role="dialog" aria-label="Tools and settings">
  <div class="row sidehead"><h3>Tools and settings</h3><button class="ib soft" data-act="side" aria-label="Close tools">${ic('x', 17)}</button></div>
  <div class="mob tools-shortcuts"><button class="chip" data-act="theme">${ic('moon', 14)}Theme</button><button class="chip" data-act="tgopen">${ic('send', 14)}Telegram ${store.tg.on && tgReady() ? 'on' : 'off'}</button><button class="chip" data-act="panel">${ic('bag', 14)}Shopping list</button></div>
  ${typeof captureUI === 'function' && !OFFSITE ? captureUI() : scanUI()}
@@ -1568,10 +1576,10 @@ header .search input::placeholder{color:#5f6368;opacity:1}
   document.addEventListener('keydown', e => {
     if (host.style.display === 'none') return;
     const typing = root.activeElement && /INPUT|SELECT/.test(root.activeElement.tagName);
-    if (e.key === 'Escape' && (S.pick || S.tgm)) { S.pick = false; S.tgm = false; render(); }
+    if (e.key === 'Escape' && sideOpen) { sideOpen = false; render(); root.querySelector('header [data-act=side]')?.focus(); }
+    else if (e.key === 'Escape' && (S.pick || S.tgm)) { S.pick = false; S.tgm = false; render(); }
     else if (e.key === 'Escape') {
       if (S.panel) { S.panel = false; render(); }
-      else if (sideOpen) { sideOpen = false; render(); root.querySelector('header [data-act=side]')?.focus(); }
       else if (typing) root.activeElement.blur();
       else api.hide();
     }
