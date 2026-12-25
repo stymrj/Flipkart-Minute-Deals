@@ -3,6 +3,7 @@
 ## v2.3.0 — 2026-12-25
 - New: Auto search, next to Top discounts and Deep scan. Pick lists or type your own words, and Hunter checks every aisle and keeps only the deals that match.
 - The scan dialog keeps its place when you tap an option.
+- The search box is wider, so its hint is no longer cut off.
 
 ## v2.2.0 — 2026-12-25
 - The sidebar is gone, so deals use the full width. Export, self-test and settings open in a pop-up from the new Tools button.
